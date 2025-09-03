@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Love Envelope • Acode</title>
+<style>
+  :root{
+    --bg:#ffeef3;
+    --pink:#ff8fb3;
+    --pink-dark:#ff6f9c;
+    --paper:#fff7fb;
+    --ink:#a23b6d;
+    --shadow:0 10px 30px rgba(255,111,156,.35);
+    --radius:18px;
+    --speed:.9s;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; display:grid; place-items:center;
+    background:var(--bg); font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;
+    color:#3a2a35;
+  }
+
+  .stage{
+    position:relative;
+    width:min(92vw,520px);
+    aspect-ratio:1.1/1;
+  }
+
+  /* Floating hearts */
+  .hearts{
+    position:absolute; inset:-10% -5% auto; height:130%;
+    pointer-events:none; overflow:hidden; z-index:0;
+  }
+  .heart{
+    position:absolute; bottom:-10%; font-size:clamp(16px,3.5vw,26px);
+    animation:float var(--speed) linear infinite;
+    opacity:.55; filter:blur(.2px);
+  }
+  .heart:nth-child(odd){opacity:.7}
+  @keyframes float{
+    from{transform:translateY(0) translateX(0) rotate(0deg)}
+    to{transform:translateY(-120vh) translateX(-6vw) rotate(20deg)}
+  }
+
+  /* Envelope container */
+  .envelope{
+    position:absolute; inset:0; display:grid; place-items:center; z-index:2;
+    perspective:1200px;
+  }
+  .env-body{
+    position:relative; width:78%; aspect-ratio:4/3; transform-style:preserve-3d;
+  }
+
+  /* back (belakang) */
+  .back{
+    position:absolute; inset:0; border-radius:var(--radius);
+    background:linear-gradient(180deg,#ffc0d4 0%, var(--pink) 60%, var(--pink-dark) 130%);
+    box-shadow:var(--shadow);
+    z-index:1;
+  }
+  /* pocket (saku depan) */
+  .pocket{
+    position:absolute; inset:18% 0 0 0; border-radius:0 0 var(--radius) var(--radius);
+    background:linear-gradient(180deg, #ffb2ca, #ff7fa7);
+    clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
+    z-index:2;
+  }
+
+  /* card (surat di dalam) */
+  .card{
+    position:absolute; left:50%; bottom:18%;
+    width:86%; translate:-50% 0;
+    background:var(--paper);
+    border-radius:12px; padding:28px 24px 32px;
+    box-shadow:0 8px 24px rgba(0,0,0,.12);
+    transform:translateY(40%); 
+    transition:transform var(--speed) cubic-bezier(.2,.8,.2,1);
+    z-index:3; /* di atas pocket */
+  }
+  .card h1{
+    margin:6px 0 10px; font-weight:800; font-size:clamp(20px,4.8vw,28px);
+    color:var(--ink);
+  }
+  .card p{
+    margin:0; font-size:clamp(14px,3.6vw,16px); color:#7a3a58;
+  }
+
+  /* flap (tutup segitiga) */
+  .flap{
+    position:absolute; inset:-2% 0 50% 0;
+    transform-origin:top center; transform:rotateX(0deg);
+    transition:transform var(--speed) cubic-bezier(.2,.8,.2,1);
+    background:linear-gradient(180deg, #ff9fbf, #ff77a4);
+    clip-path:polygon(0 100%,50% 0,100% 100%);
+    border-radius:0 0 var(--radius) var(--radius);
+    box-shadow:0 6px 18px rgba(0,0,0,.08) inset;
+    z-index:4; /* paling atas */
+  }
+
+  /* Buttons */
+  .controls{
+    position:absolute; inset:auto 0 -72px 0; display:flex; gap:12px; justify-content:center;
+  }
+  button{
+    appearance:none; border:none; cursor:pointer;
+    padding:12px 18px; font-weight:700; border-radius:999px;
+    background:linear-gradient(180deg,#ffc1d6,#ff86ad);
+    box-shadow:0 6px 16px rgba(255,111,156,.35);
+    color:#7a2147;
+    transition:transform .12s ease, filter .2s ease, box-shadow .2s ease;
+  }
+  button:active{transform:translateY(1px)}
+  .ghost{ background:linear-gradient(180deg,#ffe3ee,#ffbdd1)}
+
+  /* OPEN state */
+  .open .flap{ transform:rotateX(160deg)}
+  .open .card{ transform:translateY(-30%)}
+
+  @media (prefers-reduced-motion: reduce){
+    .heart{display:none}
+    .flap,.card{transition:none}
+  }
+
+  .note{
+    position:absolute; bottom:-118px; width:100%; text-align:center; font-size:12px; opacity:.6;
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="hearts" aria-hidden="true"></div>
+
+    <div class="envelope" id="envelope">
+      <div class="env-body">
+        <div class="back"></div>
+        <div class="pocket"></div>
+        <div class="card">
+          <h1>I love you,<br/>most ardently</h1>
+          <p>— from someone who keeps you in warm thoughts.</p>
+        </div>
+        <div class="flap"></div>
+      </div>
+
+      <div class="controls">
+        <button id="openBtn">Open Envelope</button>
+        <button class="ghost" id="closeBtn">Close Envelope</button>
+      </div>
+      <div class="note">Tap tombol untuk membuka/menutup ✨</div>
+    </div>
+  </div>
+
+<script>
+  const env = document.getElementById('envelope');
+  const openBtn = document.getElementById('openBtn');
+  const closeBtn = document.getElementById('closeBtn');
+
+  openBtn.addEventListener('click', ()=> env.classList.add('open'));
+  closeBtn.addEventListener('click', ()=> env.classList.remove('open'));
+
+  env.addEventListener('click', (e)=>{
+    if(e.target.tagName === 'BUTTON') return;
+    env.classList.toggle('open');
+  });
+
+  const heartsContainer = document.querySelector('.hearts');
+  const HEARTS = 18;
+  for(let i=0;i<HEARTS;i++){
+    const span = document.createElement('span');
+    span.className = 'heart';
+    span.textContent = '❤';
+    span.style.left = (Math.random()*100)+'%';
+    const dur = 6 + Math.random()*6;
+    span.style.animationDuration = dur+'s';
+    span.style.animationDelay = (-Math.random()*dur)+'s';
+    heartsContainer.appendChild(span);
+  }
+
+  setTimeout(()=>env.classList.add('open'), 400);
+</script>
+</body>
+</html>
